@@ -9,8 +9,21 @@ inputs:
     description: The token to use for authenticating against the GitHub API.
     required: true
   planfile:
-    description: The path to the planfile whose changes to post.
-    required: true
+    description: The path to the planfile whose changes to post. Set either this or both `plan-json` and `plan-text`.
+    required: false
+    default: ""
+  plan-json:
+    description:
+      The path to a file that holds the output of `terraform show -json <planfile>`. Set together with `plan-text`
+      instead of `planfile`. The action reads only the resource addresses and actions from it.
+    required: false
+    default: ""
+  plan-text:
+    description:
+      The path to a file that holds the output of `terraform show -no-color <planfile>`. Set together with `plan-json`
+      instead of `planfile`.
+    required: false
+    default: ""
   terraform-cmd:
     description: The command to execute for calling the Terraform binary.
     required: true

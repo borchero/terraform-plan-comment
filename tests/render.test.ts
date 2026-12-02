@@ -50,7 +50,8 @@ test.each(['basic/6-terragrunt-multiplan'])('render terragrunt successful', asyn
     terraformCommand: 'terragrunt',
     workingDirectory: '/'
   })
-  expect(getExecOutput).toHaveBeenCalledTimes(3)
+  // The JSON is read once, so the Terragrunt fallback does not call Terragrunt again.
+  expect(getExecOutput).toHaveBeenCalledTimes(2)
   // expects 1 plans after execution
   expect(plans).toHaveLength(3)
 })

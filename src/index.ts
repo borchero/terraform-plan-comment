@@ -1,14 +1,17 @@
 import * as core from '@actions/core'
 import * as github from '@actions/github'
 import { createOrUpdateComment, deleteComment, renderMarkdown } from './comment'
-import { plansAreEmpty, renderPlan, summarize, summaryText } from './render'
+import { renderInputPlan } from './inputs'
+import { plansAreEmpty, summarize, summaryText } from './render'
 
 async function run() {
   // 1) Setup
   const prNumberInput = core.getInput('pr-number', { required: false })
   const inputs = {
     token: core.getInput('token', { required: true }),
-    planfile: core.getInput('planfile', { required: true }),
+    planfile: core.getInput('planfile'),
+    planJson: core.getInput('plan-json'),
+    planText: core.getInput('plan-text'),
     terraformCmd: core.getInput('terraform-cmd', { required: true }),
     workingDirectory: core.getInput('working-directory', { required: true }),
     header: core.getInput('header', { required: true }),
@@ -20,13 +23,7 @@ async function run() {
   const octokit = github.getOctokit(inputs.token)
 
   // 2) Render plan
-  const plans = await core.group('Render plan', () =>
-    renderPlan({
-      planfile: inputs.planfile,
-      terraformCommand: inputs.terraformCmd,
-      workingDirectory: inputs.workingDirectory
-    })
-  )
+  const plans = await core.group('Render plan', () => renderInputPlan(inputs))
   const counts = summarize(plans)
 
   // 3) Render the plan diff markdown and set it as output

@@ -1,0 +1,26 @@
+
+Changes to Outputs:
+  + added            = "hello"
+  ~ list             = [
+        "a",
+      - "b",
+        "c",
+    ]
+  ~ object           = {
+      ~ nested = {
+          ~ z = 3 -> 4
+            # (1 unchanged attribute hidden)
+        }
+        # (1 unchanged attribute hidden)
+    }
+  - removed          = "bye" -> null
+  ~ secret           = (sensitive value)
+  ~ text             = <<-EOT
+        first line
+      -   - old item
+      +   - new item
+        last line
+    EOT
+
+You can apply this plan to save these new output values to the Terraform
+state, without changing any real infrastructure.

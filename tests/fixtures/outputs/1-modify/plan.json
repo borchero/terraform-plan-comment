@@ -1,0 +1,468 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.13.5",
+  "planned_values": {
+    "outputs": {
+      "added": {
+        "sensitive": false,
+        "type": "string",
+        "value": "hello"
+      },
+      "file_id": {
+        "sensitive": false,
+        "type": "string",
+        "value": "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33"
+      },
+      "list": {
+        "sensitive": false,
+        "type": [
+          "tuple",
+          [
+            "string",
+            "string"
+          ]
+        ],
+        "value": [
+          "a",
+          "c"
+        ]
+      },
+      "marked_sensitive": {
+        "sensitive": true,
+        "type": "string",
+        "value": "foo"
+      },
+      "object": {
+        "sensitive": false,
+        "type": [
+          "object",
+          {
+            "nested": [
+              "object",
+              {
+                "y": "number",
+                "z": "number"
+              }
+            ],
+            "x": "number"
+          }
+        ],
+        "value": {
+          "nested": {
+            "y": 2,
+            "z": 4
+          },
+          "x": 1
+        }
+      },
+      "secret": {
+        "sensitive": true,
+        "type": "string",
+        "value": "bar"
+      },
+      "text": {
+        "sensitive": false,
+        "type": "string",
+        "value": "first line\n  - new item\nlast line\n"
+      },
+      "unchanged": {
+        "sensitive": false,
+        "type": "string",
+        "value": "same"
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "local_file.test",
+          "mode": "managed",
+          "type": "local_file",
+          "name": "test",
+          "provider_name": "registry.terraform.io/hashicorp/local",
+          "schema_version": 0,
+          "values": {
+            "content": "foo",
+            "content_base64": null,
+            "content_base64sha256": "LCa0a2j/xo/5m0U8HTBBNBNCLXBkg7+g+YpeiGJm564=",
+            "content_base64sha512": "9/u6bgY2+JDlb7vzKD5STG+jIErimDgtYkdB0NxmODJuKCxBvl5CVNiCB3LFUYosWowMf37aGVlKfrU5RT4e1w==",
+            "content_md5": "acbd18db4cc2f85cedef654fccc4a4d8",
+            "content_sha1": "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
+            "content_sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+            "content_sha512": "f7fbba6e0636f890e56fbbf3283e524c6fa3204ae298382d624741d0dc6638326e282c41be5e4254d8820772c5518a2c5a8c0c7f7eda19594a7eb539453e1ed7",
+            "directory_permission": "0777",
+            "file_permission": "0777",
+            "filename": "../test.txt",
+            "id": "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
+            "sensitive_content": null,
+            "source": null
+          },
+          "sensitive_values": {
+            "sensitive_content": true
+          }
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "local_file.test",
+      "mode": "managed",
+      "type": "local_file",
+      "name": "test",
+      "provider_name": "registry.terraform.io/hashicorp/local",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "content": "foo",
+          "content_base64": null,
+          "content_base64sha256": "LCa0a2j/xo/5m0U8HTBBNBNCLXBkg7+g+YpeiGJm564=",
+          "content_base64sha512": "9/u6bgY2+JDlb7vzKD5STG+jIErimDgtYkdB0NxmODJuKCxBvl5CVNiCB3LFUYosWowMf37aGVlKfrU5RT4e1w==",
+          "content_md5": "acbd18db4cc2f85cedef654fccc4a4d8",
+          "content_sha1": "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
+          "content_sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+          "content_sha512": "f7fbba6e0636f890e56fbbf3283e524c6fa3204ae298382d624741d0dc6638326e282c41be5e4254d8820772c5518a2c5a8c0c7f7eda19594a7eb539453e1ed7",
+          "directory_permission": "0777",
+          "file_permission": "0777",
+          "filename": "../test.txt",
+          "id": "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
+          "sensitive_content": null,
+          "source": null
+        },
+        "after": {
+          "content": "foo",
+          "content_base64": null,
+          "content_base64sha256": "LCa0a2j/xo/5m0U8HTBBNBNCLXBkg7+g+YpeiGJm564=",
+          "content_base64sha512": "9/u6bgY2+JDlb7vzKD5STG+jIErimDgtYkdB0NxmODJuKCxBvl5CVNiCB3LFUYosWowMf37aGVlKfrU5RT4e1w==",
+          "content_md5": "acbd18db4cc2f85cedef654fccc4a4d8",
+          "content_sha1": "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
+          "content_sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+          "content_sha512": "f7fbba6e0636f890e56fbbf3283e524c6fa3204ae298382d624741d0dc6638326e282c41be5e4254d8820772c5518a2c5a8c0c7f7eda19594a7eb539453e1ed7",
+          "directory_permission": "0777",
+          "file_permission": "0777",
+          "filename": "../test.txt",
+          "id": "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
+          "sensitive_content": null,
+          "source": null
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "sensitive_content": true
+        },
+        "after_sensitive": {
+          "sensitive_content": true
+        }
+      }
+    }
+  ],
+  "output_changes": {
+    "added": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after": "hello",
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "file_id": {
+      "actions": [
+        "no-op"
+      ],
+      "before": "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
+      "after": "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "list": {
+      "actions": [
+        "update"
+      ],
+      "before": [
+        "a",
+        "b",
+        "c"
+      ],
+      "after": [
+        "a",
+        "c"
+      ],
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "marked_sensitive": {
+      "actions": [
+        "update"
+      ],
+      "before": "foo",
+      "after": "foo",
+      "after_unknown": false,
+      "before_sensitive": true,
+      "after_sensitive": true
+    },
+    "object": {
+      "actions": [
+        "update"
+      ],
+      "before": {
+        "nested": {
+          "y": 2,
+          "z": 3
+        },
+        "x": 1
+      },
+      "after": {
+        "nested": {
+          "y": 2,
+          "z": 4
+        },
+        "x": 1
+      },
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "removed": {
+      "actions": [
+        "delete"
+      ],
+      "before": "bye",
+      "after": null,
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "secret": {
+      "actions": [
+        "update"
+      ],
+      "before": "foo",
+      "after": "bar",
+      "after_unknown": false,
+      "before_sensitive": true,
+      "after_sensitive": true
+    },
+    "text": {
+      "actions": [
+        "update"
+      ],
+      "before": "first line\n  - old item\nlast line\n",
+      "after": "first line\n  - new item\nlast line\n",
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "unchanged": {
+      "actions": [
+        "no-op"
+      ],
+      "before": "same",
+      "after": "same",
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    }
+  },
+  "prior_state": {
+    "format_version": "1.0",
+    "terraform_version": "1.13.5",
+    "values": {
+      "outputs": {
+        "added": {
+          "sensitive": false,
+          "value": "hello",
+          "type": "string"
+        },
+        "file_id": {
+          "sensitive": false,
+          "value": "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
+          "type": "string"
+        },
+        "list": {
+          "sensitive": false,
+          "value": [
+            "a",
+            "c"
+          ],
+          "type": [
+            "tuple",
+            [
+              "string",
+              "string"
+            ]
+          ]
+        },
+        "marked_sensitive": {
+          "sensitive": true,
+          "value": "foo",
+          "type": "string"
+        },
+        "object": {
+          "sensitive": false,
+          "value": {
+            "nested": {
+              "y": 2,
+              "z": 4
+            },
+            "x": 1
+          },
+          "type": [
+            "object",
+            {
+              "nested": [
+                "object",
+                {
+                  "y": "number",
+                  "z": "number"
+                }
+              ],
+              "x": "number"
+            }
+          ]
+        },
+        "removed": {
+          "sensitive": false,
+          "value": "bye",
+          "type": "string"
+        },
+        "secret": {
+          "sensitive": true,
+          "value": "bar",
+          "type": "string"
+        },
+        "text": {
+          "sensitive": false,
+          "value": "first line\n  - new item\nlast line\n",
+          "type": "string"
+        },
+        "unchanged": {
+          "sensitive": false,
+          "value": "same",
+          "type": "string"
+        }
+      },
+      "root_module": {
+        "resources": [
+          {
+            "address": "local_file.test",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "test",
+            "provider_name": "registry.terraform.io/hashicorp/local",
+            "schema_version": 0,
+            "values": {
+              "content": "foo",
+              "content_base64": null,
+              "content_base64sha256": "LCa0a2j/xo/5m0U8HTBBNBNCLXBkg7+g+YpeiGJm564=",
+              "content_base64sha512": "9/u6bgY2+JDlb7vzKD5STG+jIErimDgtYkdB0NxmODJuKCxBvl5CVNiCB3LFUYosWowMf37aGVlKfrU5RT4e1w==",
+              "content_md5": "acbd18db4cc2f85cedef654fccc4a4d8",
+              "content_sha1": "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
+              "content_sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+              "content_sha512": "f7fbba6e0636f890e56fbbf3283e524c6fa3204ae298382d624741d0dc6638326e282c41be5e4254d8820772c5518a2c5a8c0c7f7eda19594a7eb539453e1ed7",
+              "directory_permission": "0777",
+              "file_permission": "0777",
+              "filename": "../test.txt",
+              "id": "0beec7b5ea3f0fdbc95d0dd47f3c5bc275da8a33",
+              "sensitive_content": null,
+              "source": null
+            },
+            "sensitive_values": {
+              "sensitive_content": true
+            }
+          }
+        ]
+      }
+    }
+  },
+  "configuration": {
+    "provider_config": {
+      "local": {
+        "name": "local",
+        "full_name": "registry.terraform.io/hashicorp/local"
+      }
+    },
+    "root_module": {
+      "outputs": {
+        "added": {
+          "expression": {
+            "constant_value": "hello"
+          }
+        },
+        "file_id": {
+          "expression": {
+            "references": [
+              "local_file.test.id",
+              "local_file.test"
+            ]
+          }
+        },
+        "list": {
+          "expression": {
+            "constant_value": [
+              "a",
+              "c"
+            ]
+          }
+        },
+        "marked_sensitive": {
+          "sensitive": true,
+          "expression": {
+            "constant_value": "foo"
+          }
+        },
+        "object": {
+          "expression": {
+            "constant_value": {
+              "nested": {
+                "y": 2,
+                "z": 4
+              },
+              "x": 1
+            }
+          }
+        },
+        "secret": {
+          "sensitive": true,
+          "expression": {
+            "constant_value": "bar"
+          }
+        },
+        "text": {
+          "expression": {
+            "constant_value": "first line\n  - new item\nlast line\n"
+          }
+        },
+        "unchanged": {
+          "expression": {
+            "constant_value": "same"
+          }
+        }
+      },
+      "resources": [
+        {
+          "address": "local_file.test",
+          "mode": "managed",
+          "type": "local_file",
+          "name": "test",
+          "provider_config_key": "local",
+          "expressions": {
+            "content": {
+              "constant_value": "foo"
+            },
+            "filename": {
+              "constant_value": "../test.txt"
+            }
+          },
+          "schema_version": 0
+        }
+      ]
+    }
+  },
+  "applyable": true,
+  "complete": true,
+  "errored": false
+}

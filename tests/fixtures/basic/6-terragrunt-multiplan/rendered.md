@@ -22,6 +22,16 @@
 
 </details>
 
+### 📤 Outputs
+
+<details><summary><code>cache_name</code></summary>
+
+```diff
++ cache_name = "../test.txt"
+```
+
+</details>
+
 **→ Resource Changes: 1 to create, 0 to update, 0 to re-create, 0 to delete, 0 ephemeral, 0 to import.**
 
 ### ✨ Create
@@ -40,6 +50,16 @@
 + file_permission      = "0777"
 + filename             = "../test.txt"
 + id                   = (known after apply)
+```
+
+</details>
+
+### 📤 Outputs
+
+<details><summary><code>database_name</code></summary>
+
+```diff
++ database_name = "../test.txt"
 ```
 
 </details>

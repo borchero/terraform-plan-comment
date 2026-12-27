@@ -7,7 +7,9 @@ test.each([
   'basic/2-delete',
   'basic/3-remove',
   'basic/4-empty',
-  'ephemeral/0-create'
+  'ephemeral/0-create',
+  'outputs/0-create',
+  'outputs/1-modify'
 ])('parse-successful', (arg) => {
   const data = JSON.parse(fs.readFileSync(`tests/fixtures/${arg}/plan.json`, 'utf-8'))
   parsePlanfileJSON(data)

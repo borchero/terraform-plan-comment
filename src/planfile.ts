@@ -1,6 +1,19 @@
 import * as semver from 'semver'
 import { z } from 'zod'
 
+const actionsSchema = z.union([
+  z.tuple([z.literal('no-op')]),
+  z.tuple([z.literal('create')]),
+  z.tuple([z.literal('read')]),
+  z.tuple([z.literal('delete')]),
+  z.tuple([z.literal('update')]),
+  z.tuple([z.literal('delete'), z.literal('create')]),
+  z.tuple([z.literal('create'), z.literal('delete')]),
+  z.tuple([z.literal('forget')]),
+  z.tuple([z.literal('create'), z.literal('forget')]),
+  z.tuple([z.literal('open')])
+])
+
 const planfileSchema = z.object({
   format_version: z.string().refine(
     (v) => {
@@ -16,23 +29,13 @@ const planfileSchema = z.object({
       z.object({
         address: z.string(),
         change: z.object({
-          actions: z.union([
-            z.tuple([z.literal('no-op')]),
-            z.tuple([z.literal('create')]),
-            z.tuple([z.literal('read')]),
-            z.tuple([z.literal('delete')]),
-            z.tuple([z.literal('update')]),
-            z.tuple([z.literal('delete'), z.literal('create')]),
-            z.tuple([z.literal('create'), z.literal('delete')]),
-            z.tuple([z.literal('forget')]),
-            z.tuple([z.literal('create'), z.literal('forget')]),
-            z.tuple([z.literal('open')])
-          ]),
+          actions: actionsSchema,
           importing: z.object({ id: z.string() }).optional()
         })
       })
     )
-    .optional()
+    .optional(),
+  output_changes: z.record(z.string(), z.object({ actions: actionsSchema })).optional()
 })
 
 export type StructuredPlanfile = z.infer<typeof planfileSchema>

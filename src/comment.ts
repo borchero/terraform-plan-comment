@@ -3,15 +3,22 @@ import * as github from '@actions/github'
 import type { PullRequestEvent } from '@octokit/webhooks-types'
 import { planIsEmpty, summarize, summaryText, type RenderedPlan } from './render'
 
+function renderDetails(
+  summary: string,
+  content: string,
+  options: { expandDetails: boolean }
+): string {
+  const openAttr = options.expandDetails ? ' open' : ''
+  return `\n\n<details${openAttr}><summary>${summary}</summary>\n\n${content}\n\n</details>`
+}
+
 function renderResources(
   resources: Record<string, string>,
   options: { expandDetails: boolean }
 ): string {
   let result = ''
   for (const key of Object.keys(resources).sort()) {
-    const content = resources[key]
-    const openAttr = options.expandDetails ? ' open' : ''
-    result += `\n\n<details${openAttr}><summary><code>${key}</code></summary>\n\n${content}\n\n</details>`
+    result += renderDetails(`<code>${key}</code>`, resources[key], options)
   }
   return result
 }
@@ -42,6 +49,14 @@ function renderBody(plan: RenderedPlan, options: { expandDetails: boolean }): st
   if (plan.ephemeralResources) {
     body += '\n\n### 👻 Ephemeral'
     body += renderResources(plan.ephemeralResources, options)
+  }
+  if (plan.outputs) {
+    body += '\n\n### 📤 Outputs'
+    body += renderDetails(
+      plan.outputs.names.map((name) => `<code>${name}</code>`).join(', '),
+      plan.outputs.content,
+      options
+    )
   }
 
   return body

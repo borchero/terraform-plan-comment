@@ -1,0 +1,395 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.13.5",
+  "planned_values": {
+    "outputs": {
+      "file_id": {
+        "sensitive": false
+      },
+      "list": {
+        "sensitive": false,
+        "type": [
+          "tuple",
+          [
+            "string",
+            "string",
+            "string"
+          ]
+        ],
+        "value": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "marked_sensitive": {
+        "sensitive": false,
+        "type": "string",
+        "value": "foo"
+      },
+      "object": {
+        "sensitive": false,
+        "type": [
+          "object",
+          {
+            "nested": [
+              "object",
+              {
+                "y": "number",
+                "z": "number"
+              }
+            ],
+            "x": "number"
+          }
+        ],
+        "value": {
+          "nested": {
+            "y": 2,
+            "z": 3
+          },
+          "x": 1
+        }
+      },
+      "removed": {
+        "sensitive": false,
+        "type": "string",
+        "value": "bye"
+      },
+      "secret": {
+        "sensitive": true,
+        "type": "string",
+        "value": "foo"
+      },
+      "text": {
+        "sensitive": false,
+        "type": "string",
+        "value": "first line\n  - old item\nlast line\n"
+      },
+      "unchanged": {
+        "sensitive": false,
+        "type": "string",
+        "value": "same"
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "local_file.test",
+          "mode": "managed",
+          "type": "local_file",
+          "name": "test",
+          "provider_name": "registry.terraform.io/hashicorp/local",
+          "schema_version": 0,
+          "values": {
+            "content": "foo",
+            "content_base64": null,
+            "directory_permission": "0777",
+            "file_permission": "0777",
+            "filename": "../test.txt",
+            "sensitive_content": null,
+            "source": null
+          },
+          "sensitive_values": {
+            "sensitive_content": true
+          }
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "local_file.test",
+      "mode": "managed",
+      "type": "local_file",
+      "name": "test",
+      "provider_name": "registry.terraform.io/hashicorp/local",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "content": "foo",
+          "content_base64": null,
+          "directory_permission": "0777",
+          "file_permission": "0777",
+          "filename": "../test.txt",
+          "sensitive_content": null,
+          "source": null
+        },
+        "after_unknown": {
+          "content_base64sha256": true,
+          "content_base64sha512": true,
+          "content_md5": true,
+          "content_sha1": true,
+          "content_sha256": true,
+          "content_sha512": true,
+          "id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "sensitive_content": true
+        }
+      }
+    }
+  ],
+  "output_changes": {
+    "file_id": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after_unknown": true,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "list": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after": [
+        "a",
+        "b",
+        "c"
+      ],
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "marked_sensitive": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after": "foo",
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "object": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after": {
+        "nested": {
+          "y": 2,
+          "z": 3
+        },
+        "x": 1
+      },
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "removed": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after": "bye",
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "secret": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after": "foo",
+      "after_unknown": false,
+      "before_sensitive": true,
+      "after_sensitive": true
+    },
+    "text": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after": "first line\n  - old item\nlast line\n",
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    },
+    "unchanged": {
+      "actions": [
+        "create"
+      ],
+      "before": null,
+      "after": "same",
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    }
+  },
+  "prior_state": {
+    "format_version": "1.0",
+    "terraform_version": "1.13.5",
+    "values": {
+      "outputs": {
+        "list": {
+          "sensitive": false,
+          "value": [
+            "a",
+            "b",
+            "c"
+          ],
+          "type": [
+            "tuple",
+            [
+              "string",
+              "string",
+              "string"
+            ]
+          ]
+        },
+        "marked_sensitive": {
+          "sensitive": false,
+          "value": "foo",
+          "type": "string"
+        },
+        "object": {
+          "sensitive": false,
+          "value": {
+            "nested": {
+              "y": 2,
+              "z": 3
+            },
+            "x": 1
+          },
+          "type": [
+            "object",
+            {
+              "nested": [
+                "object",
+                {
+                  "y": "number",
+                  "z": "number"
+                }
+              ],
+              "x": "number"
+            }
+          ]
+        },
+        "removed": {
+          "sensitive": false,
+          "value": "bye",
+          "type": "string"
+        },
+        "secret": {
+          "sensitive": true,
+          "value": "foo",
+          "type": "string"
+        },
+        "text": {
+          "sensitive": false,
+          "value": "first line\n  - old item\nlast line\n",
+          "type": "string"
+        },
+        "unchanged": {
+          "sensitive": false,
+          "value": "same",
+          "type": "string"
+        }
+      },
+      "root_module": {}
+    }
+  },
+  "configuration": {
+    "provider_config": {
+      "local": {
+        "name": "local",
+        "full_name": "registry.terraform.io/hashicorp/local"
+      }
+    },
+    "root_module": {
+      "outputs": {
+        "file_id": {
+          "expression": {
+            "references": [
+              "local_file.test.id",
+              "local_file.test"
+            ]
+          }
+        },
+        "list": {
+          "expression": {
+            "constant_value": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        },
+        "marked_sensitive": {
+          "expression": {
+            "constant_value": "foo"
+          }
+        },
+        "object": {
+          "expression": {
+            "constant_value": {
+              "nested": {
+                "y": 2,
+                "z": 3
+              },
+              "x": 1
+            }
+          }
+        },
+        "removed": {
+          "expression": {
+            "constant_value": "bye"
+          }
+        },
+        "secret": {
+          "sensitive": true,
+          "expression": {
+            "constant_value": "foo"
+          }
+        },
+        "text": {
+          "expression": {
+            "constant_value": "first line\n  - old item\nlast line\n"
+          }
+        },
+        "unchanged": {
+          "expression": {
+            "constant_value": "same"
+          }
+        }
+      },
+      "resources": [
+        {
+          "address": "local_file.test",
+          "mode": "managed",
+          "type": "local_file",
+          "name": "test",
+          "provider_config_key": "local",
+          "expressions": {
+            "content": {
+              "constant_value": "foo"
+            },
+            "filename": {
+              "constant_value": "../test.txt"
+            }
+          },
+          "schema_version": 0
+        }
+      ]
+    }
+  },
+  "relevant_attributes": [
+    {
+      "resource": "local_file.test",
+      "attribute": [
+        "id"
+      ]
+    }
+  ],
+  "applyable": true,
+  "complete": true,
+  "errored": false
+}

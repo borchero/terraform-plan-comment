@@ -7,6 +7,7 @@ GitHub Action to post the output of `terraform plan` to a pull request comment.
 - Generate a structured, "markdown-native" representation of the plan
   - Obtain a high-level overview via foldable sections
   - Do not lose _any_ information compared to the output of `terraform plan`
+  - Include changes to both resources and outputs
 - Post the plan to pull requests as a "sticky comment"
 - Run as a "native" JavaScript action rather than launching a Docker container
 - Use with or without the Terraform wrapper script provided by
@@ -173,7 +174,7 @@ default.
 This action provides the following output:
 
 - `markdown`: The raw markdown output of the terraform plan
-- `empty`: Whether the terraform plan contains any change or not
+- `empty`: Whether the terraform plan contains any change (to resources or outputs) or not
 - `change-summary`: A human-readable summary of the resource changes
 - `num-resources-created`: The number of resources to be created
 - `num-resources-updated`: The number of resources to be updated

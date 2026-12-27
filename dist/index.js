@@ -46275,6 +46275,18 @@ function date4(params) {
 }
 
 // src/planfile.ts
+var actionsSchema = external_exports.union([
+  external_exports.tuple([external_exports.literal("no-op")]),
+  external_exports.tuple([external_exports.literal("create")]),
+  external_exports.tuple([external_exports.literal("read")]),
+  external_exports.tuple([external_exports.literal("delete")]),
+  external_exports.tuple([external_exports.literal("update")]),
+  external_exports.tuple([external_exports.literal("delete"), external_exports.literal("create")]),
+  external_exports.tuple([external_exports.literal("create"), external_exports.literal("delete")]),
+  external_exports.tuple([external_exports.literal("forget")]),
+  external_exports.tuple([external_exports.literal("create"), external_exports.literal("forget")]),
+  external_exports.tuple([external_exports.literal("open")])
+]);
 var planfileSchema = external_exports.object({
   format_version: external_exports.string().refine(
     (v) => {
@@ -46289,22 +46301,12 @@ var planfileSchema = external_exports.object({
     external_exports.object({
       address: external_exports.string(),
       change: external_exports.object({
-        actions: external_exports.union([
-          external_exports.tuple([external_exports.literal("no-op")]),
-          external_exports.tuple([external_exports.literal("create")]),
-          external_exports.tuple([external_exports.literal("read")]),
-          external_exports.tuple([external_exports.literal("delete")]),
-          external_exports.tuple([external_exports.literal("update")]),
-          external_exports.tuple([external_exports.literal("delete"), external_exports.literal("create")]),
-          external_exports.tuple([external_exports.literal("create"), external_exports.literal("delete")]),
-          external_exports.tuple([external_exports.literal("forget")]),
-          external_exports.tuple([external_exports.literal("create"), external_exports.literal("forget")]),
-          external_exports.tuple([external_exports.literal("open")])
-        ]),
+        actions: actionsSchema,
         importing: external_exports.object({ id: external_exports.string() }).optional()
       })
     })
-  ).optional()
+  ).optional(),
+  output_changes: external_exports.record(external_exports.string(), external_exports.object({ actions: actionsSchema })).optional()
 });
 function parsePlanfileJSON(json2) {
   return planfileSchema.parse(json2);
@@ -46328,7 +46330,7 @@ function summaryText(counts) {
   return `Resource Changes: ${counts.created} to create, ${counts.updated} to update, ${counts.recreated} to re-create, ${counts.deleted} to delete, ${counts.ephemeral} ephemeral, ${counts.imported} to import.`;
 }
 function planIsEmpty(plan) {
-  return !plan.createdResources && !plan.recreatedResources && !plan.updatedResources && !plan.deletedResources && !plan.ephemeralResources;
+  return !plan.createdResources && !plan.recreatedResources && !plan.updatedResources && !plan.deletedResources && !plan.ephemeralResources && !plan.outputs;
 }
 function plansAreEmpty(plans) {
   return plans.every(planIsEmpty);
@@ -46359,8 +46361,8 @@ function extractResourceContent(name, humanReadablePlan) {
   const result = lines.slice(resourceLineIndex + 1, resourceLineIndex + closingLineIndex);
   return { reason, lines: result };
 }
-function formatResourceContent(content) {
-  const aligned = content.lines.map((line) => line.slice(6));
+function formatDiff(lines, indentation) {
+  const aligned = lines.map((line) => line.slice(indentation));
   const diffSuitable = aligned.map((line) => {
     const matches = line.match(/^( +)([+-~])( .*)$/);
     if (matches?.length === 4 && matches[1].length === TERRAFORM_DIFF_INDENTATION) {
@@ -46369,7 +46371,10 @@ function formatResourceContent(content) {
     return line;
   });
   const diffFinal = diffSuitable.map((line) => line.startsWith("~") ? "!" + line.slice(1) : line);
-  const formatted = "```diff\n" + diffFinal.join("\n") + "\n```";
+  return "```diff\n" + diffFinal.join("\n") + "\n```";
+}
+function formatResourceContent(content) {
+  const formatted = formatDiff(content.lines, 6);
   let result = formatted;
   if (content.reason) {
     result = formatted + `
@@ -46391,26 +46396,50 @@ function extractResources(names, humanReadablePlan) {
     {}
   );
 }
-function internalRenderPlan(structuredPlan, humanReadablePlan) {
-  if (structuredPlan.resource_changes === void 0 || structuredPlan.resource_changes.length === 0) {
-    return {};
+function extractOutputSections(humanReadablePlan) {
+  const lines = humanReadablePlan.split("\n");
+  return lines.flatMap((line, index) => {
+    if (line !== "Changes to Outputs:") {
+      return [];
+    }
+    const section = lines.slice(index + 1);
+    const endIndex = section.findIndex((l) => l !== "" && !l.startsWith(" "));
+    const content = endIndex < 0 ? section : section.slice(0, endIndex);
+    while (content.length > 0 && content[content.length - 1] === "") {
+      content.pop();
+    }
+    return [content];
+  });
+}
+function extractOutputs(changedNames, humanReadablePlan) {
+  const candidates = extractOutputSections(humanReadablePlan).map((lines2) => ({
+    names: lines2.flatMap((line) => line.match(/^ {2}[+\-~] (\S+) += /)?.[1] ?? []),
+    lines: lines2
+  })).filter(({ names: names2 }) => names2.length > 0 && names2.every((n) => changedNames.includes(n))).sort((a, b) => b.names.length - a.names.length);
+  if (candidates.length === 0) {
+    return void 0;
   }
-  const createdResources = structuredPlan.resource_changes.filter((r) => r.change.actions.toString() === ["create"].toString()).map((r) => r.address);
-  const updatedResources = structuredPlan.resource_changes.filter((r) => r.change.actions.toString() === ["update"].toString()).map((r) => r.address);
-  const recreatedResources = structuredPlan.resource_changes.filter(
+  const { names, lines } = candidates[0];
+  return { names, content: formatDiff(lines, 2) };
+}
+function internalRenderPlan(structuredPlan, humanReadablePlan) {
+  const resourceChanges = structuredPlan.resource_changes ?? [];
+  const createdResources = resourceChanges.filter((r) => r.change.actions.toString() === ["create"].toString()).map((r) => r.address);
+  const updatedResources = resourceChanges.filter((r) => r.change.actions.toString() === ["update"].toString()).map((r) => r.address);
+  const recreatedResources = resourceChanges.filter(
     (r) => r.change.actions.toString() === ["delete", "create"].toString() || r.change.actions.toString() === ["create", "delete"].toString()
   ).map((r) => r.address);
-  const deletedResources = structuredPlan.resource_changes.filter((r) => r.change.actions.toString() === ["delete"].toString()).map((r) => r.address);
-  const ephemeralResources = structuredPlan.resource_changes.filter((r) => r.change.actions.toString() === ["open"].toString()).map((r) => r.address);
-  const importedCount = structuredPlan.resource_changes.filter(
-    (r) => r.change.importing !== void 0
-  ).length;
+  const deletedResources = resourceChanges.filter((r) => r.change.actions.toString() === ["delete"].toString()).map((r) => r.address);
+  const ephemeralResources = resourceChanges.filter((r) => r.change.actions.toString() === ["open"].toString()).map((r) => r.address);
+  const importedCount = resourceChanges.filter((r) => r.change.importing !== void 0).length;
+  const changedOutputs = Object.entries(structuredPlan.output_changes ?? {}).filter(([, change]) => change.actions.toString() !== ["no-op"].toString()).map(([name]) => name);
   return {
     createdResources: extractResources(createdResources, humanReadablePlan),
     updatedResources: extractResources(updatedResources, humanReadablePlan),
     recreatedResources: extractResources(recreatedResources, humanReadablePlan),
     deletedResources: extractResources(deletedResources, humanReadablePlan),
     ephemeralResources: extractResources(ephemeralResources, humanReadablePlan),
+    outputs: extractOutputs(changedOutputs, humanReadablePlan),
     importedCount: importedCount > 0 ? importedCount : void 0
   };
 }
@@ -46469,18 +46498,20 @@ async function renderPlan({
 }
 
 // src/comment.ts
-function renderResources(resources, options) {
-  let result = "";
-  for (const key of Object.keys(resources).sort()) {
-    const content = resources[key];
-    const openAttr = options.expandDetails ? " open" : "";
-    result += `
+function renderDetails(summary2, content, options) {
+  const openAttr = options.expandDetails ? " open" : "";
+  return `
 
-<details${openAttr}><summary><code>${key}</code></summary>
+<details${openAttr}><summary>${summary2}</summary>
 
 ${content}
 
 </details>`;
+}
+function renderResources(resources, options) {
+  let result = "";
+  for (const key of Object.keys(resources).sort()) {
+    result += renderDetails(`<code>${key}</code>`, resources[key], options);
   }
   return result;
 }
@@ -46508,6 +46539,14 @@ function renderBody(plan, options) {
   if (plan.ephemeralResources) {
     body += "\n\n### \u{1F47B} Ephemeral";
     body += renderResources(plan.ephemeralResources, options);
+  }
+  if (plan.outputs) {
+    body += "\n\n### \u{1F4E4} Outputs";
+    body += renderDetails(
+      plan.outputs.names.map((name) => `<code>${name}</code>`).join(", "),
+      plan.outputs.content,
+      options
+    );
   }
   return body;
 }

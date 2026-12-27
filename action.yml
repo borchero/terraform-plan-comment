@@ -45,7 +45,7 @@ outputs:
   markdown:
     description: The raw markdown output of the terraform plan
   empty:
-    description: Whether the terraform plan contains any change or not
+    description: Whether the terraform plan contains any change (to resources or outputs) or not
   change-summary:
     description: A human-readable summary of the resource changes
   num-resources-created:

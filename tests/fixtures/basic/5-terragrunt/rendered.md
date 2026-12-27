@@ -21,3 +21,13 @@
 ```
 
 </details>
+
+### 📤 Outputs
+
+<details><summary><code>database_name</code></summary>
+
+```diff
++ database_name = "../test.txt"
+```
+
+</details>

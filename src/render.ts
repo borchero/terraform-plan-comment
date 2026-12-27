@@ -2,12 +2,18 @@ import * as exec from '@actions/exec'
 import type { StructuredPlanfile } from './planfile'
 import { parsePlanfileJSON } from './planfile'
 
+export type RenderedOutputs = {
+  names: string[]
+  content: string
+}
+
 export type RenderedPlan = {
   createdResources?: Record<string, string>
   updatedResources?: Record<string, string>
   recreatedResources?: Record<string, string>
   deletedResources?: Record<string, string>
   ephemeralResources?: Record<string, string>
+  outputs?: RenderedOutputs
   importedCount?: number
 }
 
@@ -51,7 +57,8 @@ export function planIsEmpty(plan: RenderedPlan): boolean {
     !plan.recreatedResources &&
     !plan.updatedResources &&
     !plan.deletedResources &&
-    !plan.ephemeralResources
+    !plan.ephemeralResources &&
+    !plan.outputs
   )
 }
 
@@ -101,9 +108,9 @@ function extractResourceContent(name: string, humanReadablePlan: string): Resour
   return { reason, lines: result }
 }
 
-function formatResourceContent(content: ResourceContent): string {
-  // Indentation should be 6 spaces so we can get rid of this in all lines.
-  const aligned = content.lines.map((line) => line.slice(6))
+function formatDiff(lines: string[], indentation: number): string {
+  // All lines share the same base indentation so we can get rid of it.
+  const aligned = lines.map((line) => line.slice(indentation))
 
   // If there are now any lines where we find a `+`, `-`, or `~` only after spaces, we move it to
   // the front.
@@ -117,7 +124,11 @@ function formatResourceContent(content: ResourceContent): string {
 
   // Finally, we need to replace all `~` with `!` if they are the first character
   const diffFinal = diffSuitable.map((line) => (line.startsWith('~') ? '!' + line.slice(1) : line))
-  const formatted = '```diff\n' + diffFinal.join('\n') + '\n```'
+  return '```diff\n' + diffFinal.join('\n') + '\n```'
+}
+
+function formatResourceContent(content: ResourceContent): string {
+  const formatted = formatDiff(content.lines, 6)
 
   let result = formatted
   if (content.reason) {
@@ -143,41 +154,77 @@ function extractResources(
   )
 }
 
+function extractOutputSections(humanReadablePlan: string): string[][] {
+  const lines = humanReadablePlan.split('\n')
+  return lines.flatMap((line, index) => {
+    if (line !== 'Changes to Outputs:') {
+      return []
+    }
+
+    // All output changes are indented, i.e. the section ends at the first unindented line. Empty
+    // lines cannot be used as terminator since terragrunt strips them.
+    const section = lines.slice(index + 1)
+    const endIndex = section.findIndex((l) => l !== '' && !l.startsWith(' '))
+    const content = endIndex < 0 ? section : section.slice(0, endIndex)
+    while (content.length > 0 && content[content.length - 1] === '') {
+      content.pop()
+    }
+    return [content]
+  })
+}
+
+function extractOutputs(
+  changedNames: string[],
+  humanReadablePlan: string
+): RenderedOutputs | undefined {
+  // The human-readable plan may contain the outputs of multiple plans when using terragrunt. We
+  // need to find the section which belongs to the plan with the given changes. Not all changed
+  // outputs are necessarily listed: Terraform omits outputs where only the sensitivity changes.
+  const candidates = extractOutputSections(humanReadablePlan)
+    .map((lines) => ({
+      names: lines.flatMap((line) => line.match(/^ {2}[+\-~] (\S+) += /)?.[1] ?? []),
+      lines
+    }))
+    .filter(({ names }) => names.length > 0 && names.every((n) => changedNames.includes(n)))
+    .sort((a, b) => b.names.length - a.names.length)
+  if (candidates.length === 0) {
+    return undefined
+  }
+  const { names, lines } = candidates[0]
+  return { names, content: formatDiff(lines, 2) }
+}
+
 export function internalRenderPlan(
   structuredPlan: StructuredPlanfile,
   humanReadablePlan: string
 ): RenderedPlan {
-  // If there are no changes, we do not need to build any sections
-  if (
-    structuredPlan.resource_changes === undefined ||
-    structuredPlan.resource_changes.length === 0
-  ) {
-    return {}
-  }
+  const resourceChanges = structuredPlan.resource_changes ?? []
 
   // Partition changes for output formatting and extract resources
-  const createdResources = structuredPlan.resource_changes
+  const createdResources = resourceChanges
     .filter((r) => r.change.actions.toString() === ['create'].toString())
     .map((r) => r.address)
-  const updatedResources = structuredPlan.resource_changes
+  const updatedResources = resourceChanges
     .filter((r) => r.change.actions.toString() === ['update'].toString())
     .map((r) => r.address)
-  const recreatedResources = structuredPlan.resource_changes
+  const recreatedResources = resourceChanges
     .filter(
       (r) =>
         r.change.actions.toString() === ['delete', 'create'].toString() ||
         r.change.actions.toString() === ['create', 'delete'].toString()
     )
     .map((r) => r.address)
-  const deletedResources = structuredPlan.resource_changes
+  const deletedResources = resourceChanges
     .filter((r) => r.change.actions.toString() === ['delete'].toString())
     .map((r) => r.address)
-  const ephemeralResources = structuredPlan.resource_changes
+  const ephemeralResources = resourceChanges
     .filter((r) => r.change.actions.toString() === ['open'].toString())
     .map((r) => r.address)
-  const importedCount = structuredPlan.resource_changes.filter(
-    (r) => r.change.importing !== undefined
-  ).length
+  const importedCount = resourceChanges.filter((r) => r.change.importing !== undefined).length
+
+  const changedOutputs = Object.entries(structuredPlan.output_changes ?? {})
+    .filter(([, change]) => change.actions.toString() !== ['no-op'].toString())
+    .map(([name]) => name)
 
   return {
     createdResources: extractResources(createdResources, humanReadablePlan),
@@ -185,6 +232,7 @@ export function internalRenderPlan(
     recreatedResources: extractResources(recreatedResources, humanReadablePlan),
     deletedResources: extractResources(deletedResources, humanReadablePlan),
     ephemeralResources: extractResources(ephemeralResources, humanReadablePlan),
+    outputs: extractOutputs(changedOutputs, humanReadablePlan),
     importedCount: importedCount > 0 ? importedCount : undefined
   }
 }

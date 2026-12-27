@@ -54,6 +54,8 @@ run_step_terragrunt "$SCRIPT_DIR/basic/5-terragrunt"
 run_step_terragrunt "$SCRIPT_DIR/basic/6-terragrunt-multiplan"
 
 run_step_terraform "$SCRIPT_DIR/basic/7-create-hundreds"
+run_step_terraform "$SCRIPT_DIR/outputs/0-create"
+run_step_terraform "$SCRIPT_DIR/outputs/1-modify"
 run_step_without_apply "$SCRIPT_DIR/ephemeral/0-create"
 
 find $SCRIPT_DIR -name '.tfstate*' -exec rm -f {} \+
